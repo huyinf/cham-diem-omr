@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Chấm OMR">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="description" content="Chấm bài OMR — chạy hoàn toàn trên iPhone, không mạng, không gửi ảnh đi đâu.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Chấm bài OMR — offline</title>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>Chấm bài OMR</h1>
+    <p class="sub">Chạy 100% trên máy — không mạng, không gửi ảnh đi đâu</p>
+  </div>
+  <span id="engine" class="pill pill-warn">Đang nạp OpenCV…</span>
+</header>
+
+<div id="installBanner" class="banner" hidden>
+  <strong>Cài vào iPhone:</strong> nút <b>Chia sẻ</b> → <b>Thêm vào Màn hình chính</b>.
+  Sau đó mở từ biểu tượng để dùng offline.
+  <button id="dismissInstall" class="link" type="button">Ẩn</button>
+</div>
+<div id="offlineBanner" class="banner banner-off" hidden>Đang offline — ứng dụng vẫn chạy bình thường nếu đã tải xong lần đầu.</div>
+
+<main>
+  <section>
+    <h2><span class="num">1</span> Cấu hình đề</h2>
+    <div class="row">
+      <label class="filebtn">
+        Chọn câu_hinh_OMR.json
+        <input id="cfgFile" type="file" accept=".json,application/json" hidden>
+      </label>
+      <button id="cfgClear" class="btn btn-ghost" type="button">Xóa cấu hình</button>
+    </div>
+    <p id="cfgInfo" class="info">Chưa có cấu hình. Nạp file JSON xuất từ tab <b>4. Chấm Bài</b> của phần mềm gốc.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> In phiếu</h2>
+    <div class="row">
+      <select id="printCode" aria-label="Mã đề"></select>
+      <select id="printDigits" aria-label="Số chữ số mã đề">
+        <option value="4">4 chữ số</option>
+        <option value="3">3 chữ số</option>
+      </select>
+      <button id="printBtn" class="btn" type="button">Tải SVG</button>
+    </div>
+    <p class="info">In A4 ở kích thước 100% (Actual size). Giữ nguyên 4 ô vuông định vị ở góc.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> Quét &amp; chấm</h2>
+    <div class="row">
+      <label class="filebtn filebtn-primary">
+        Chọn ảnh phiếu (nhiều ảnh)
+        <input id="scanFiles" type="file" accept="image/*" multiple hidden>
+      </label>
+      <button id="sampleBtn" class="btn btn-ghost" type="button">Thử ảnh mẫu</button>
+    </div>
+    <div class="checks">
+      <label><input id="debugChk" type="checkbox"> Lưu ảnh đánh dấu ô đọc được</label>
+      <label><input id="testChk" type="checkbox"> Chỉ test nhận diện (không cần cấu hình)</label>
+    </div>
+    <div id="progressWrap" class="progress" hidden>
+      <div class="progress-bar"><i id="progressBar"></i></div>
+      <span id="progressText"></span>
+    </div>
+    <p id="scanInfo" class="info"></p>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> Kết quả <span id="resultCount" class="count">0</span></h2>
+    <div class="row">
+      <button id="xlsxBtn" class="btn btn-primary" type="button">Xuất Excel</button>
+      <button id="csvBtn" class="btn" type="button">Xuất CSV</button>
+      <button id="backupBtn" class="btn btn-ghost" type="button">Sao lưu JSON</button>
+    </div>
+    <div class="row">
+      <label class="filebtn">Nạp lại bản sao lưu
+        <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+      </label>
+      <button id="clearBtn" class="btn btn-ghost btn-danger" type="button">Xóa kết quả</button>
+    </div>
+    <div id="results" class="results"></div>
+  </section>
+</main>
+
+<footer>
+  <span id="storeInfo"></span>
+  <span>Phiên bản 1.0 · offline-first</span>
+</footer>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Sửa bài <span id="editIndex"></span></h3>
+      <button id="editClose" class="link" type="button">Đóng</button>
+    </div>
+    <div id="editFields" class="edit-fields"></div>
+    <div class="modal-actions">
+      <label class="checkline"><input id="clearIssues" type="checkbox"> Đánh dấu đã sửa (bỏ cảnh báo do người dùng sửa)</label>
+      <button id="editSave" class="btn btn-primary" type="button">Lưu sửa &amp; chấm lại</button>
+      <button id="editDelete" class="btn btn-ghost btn-danger" type="button">Xóa bài này</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/omr/layout.js"></script>
+<script src="js/omr/grade.js"></script>
+<script src="js/omr/report.js"></script>
+<script src="js/omr/template.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
